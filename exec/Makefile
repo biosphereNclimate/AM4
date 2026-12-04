@@ -1,18 +1,27 @@
-# Makefile for Experiment 'cm4p12_xanadu_2021.01'
+# Makefile for building AM4 on Oscar using the GNU compilers
+# OS:
+# Oracle Linux 9.6
+#
+# Compilers:
+# gcc (GCC) 11.5.0
+# GNU Fortran (GCC) 11.5.0
+#
+# MPI:
+# hpcx-mpi/2.25.1
+#
+# NetCDF:
+# netCDF 4.9.3
+# netCDF-Fortran 4.6.1
+#
+# Created and Maintained by: Paul_Hall@brown.edu
+# Last Edited: 4 Dec 2026
 
 BUILDROOT = $(dir $(abspath $(firstword $(MAKEFILE_LIST))))
 SRCROOT = $(abspath $(BUILDROOT)../src)/ # Final '/' added to denote directory
 
-# Select the make template (default is intel)
+# Select the make template
 
-# PSH Begin - changes for Oscar
-#ifeq ($(gcc),on)
-#  MK_TEMPLATE = $(BUILDROOT)templates/gnu.mk
-#else
-#  MK_TEMPLATE = $(BUILDROOT)templates/intel.mk
-#endif
-MK_TEMPLATE = $(BUILDROOT)templates/intel.oscar.mk
-# PSH End
+MK_TEMPLATE = $(BUILDROOT)templates/gnu.oscar.mk
 
 #
 # Set shell to sh
@@ -30,12 +39,8 @@ include $(MK_TEMPLATE)
 
 SUBMAKEFLAGS = BUILDROOT=$(BUILDROOT) SRCROOT=$(SRCROOT) MK_TEMPLATE=$(MK_TEMPLATE) BLD_TYPE=$(BLD_TYPE)
 
-# PSH Begin
-#am4_xanadu_2021.03.x: coupler/libcoupler.a atmos_dyn/libatmos_dyn.a ice_sis/libice_sis.a atmos_cubed_sphere/libatmos_cubed_sphere.a atmos_phys/libatmos_phys.a mom6/libmom6.a land_lad2/libland_lad2.a fms/build/libFMS/.libs/libFMS.a
-#	$(LD) $^ $(LDFLAGS) -o $@ $(STATIC_LIBS)
 am4.x: coupler/libcoupler.a atmos_dyn/libatmos_dyn.a ice_sis/libice_sis.a atmos_cubed_sphere/libatmos_cubed_sphere.a atmos_phys/libatmos_phys.a mom6/libmom6.a land_lad2/libland_lad2.a fms/build/libFMS/.libs/libFMS.a
-	$(LD) $^ $(LDFLAGS) -o $@ $(STATIC_LIBS)
-# PSH End
+	$(LD) $^ $(LDFLAGS) -o $@ $(STATIC_LIBS) -llapack
 
 fms/build/libFMS/.libs/libFMS.a:  FORCE
 	$(MAKE) $(SUBMAKEFLAGS) OPENMP=$(OPENMP) --directory=$(BUILDROOT)fms $(@F) 
