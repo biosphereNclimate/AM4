@@ -1,14 +1,12 @@
 #!/bin/bash
-# Example batch script for running AM4 on Oscar
-# Written by: paul_hall@brown.edu
-# Last Updated: 20261207
+# Example batch script for running openmp on Oscar
 #**********************
 # SLURM JOB INFORMATION
 #**********************
 # Walltime requested for job (24 hrs)
 #SBATCH --time=48:00:00
 
-# Request use of 144 cores and 2GB of memory per core across 2-10 nodes
+# Request use of 48 cores and 4GB of memory per core on 1 node (48 cores total)
 #SBATCH --nodes=2-10
 #SBATCH --ntasks=144
 #SBATCH --cpus-per-task=1
@@ -40,7 +38,7 @@ module load netlib-lapack
 # set environment variables (change to suit your needs)
 # Where to perform the run
 # If using AM4.tar, this should be AM4_run
-workDir=/oscar/data/deeps/private/phall1/opt/AM/AM4_run
+workDir=/oscar/scratch/$USER/AM4_run
 
 ## Location of data files
 # The input files can be skipped if the input is already in $workdir/INPUT
@@ -49,9 +47,9 @@ workDir=/oscar/data/deeps/private/phall1/opt/AM/AM4_run
 #initCondTar=${inputDataRoot}/.tar.gz
 
 # Location of executable (run with $mpiexec_prog)
-executable=/oscar/data/deeps/private/phall1/opt/AM/AM4/exec/am4.x
+executable=/oscar/scratch/$USER/AM4/exec/am4.x
 
-# Environment settings for run
+# Enviornment settings for run
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 export NC_BLKSZ=1M
 export F_UFMTENDIAN=big
@@ -69,6 +67,7 @@ fi
 # Verify work directory exists, if not create it
 if [ ! -e ${workDir} ]
 then
+  echo "WARNING: Work directory \"${workDir}\" does not exist." 1>&2
   mkdir -p ${workDir}
   if [ $? -ne 0 ]
   then
@@ -121,6 +120,7 @@ then
 fi
 
 # Run the model
+#srun --mpi=pmix ${executable} 2>&1 | tee ${workDir}/fms.out
 srun --mpi=pmix --cpu-bind=cores ${executable} 2>&1 | tee ${workDir}/fms.out
 if [ $? -ne 0 ]
 then
